@@ -1,1 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alo Quiz</title>
+<style>
+:root{--bg:#f6f4f1;--card:#fff;--ink:#111;--mute:#6b6660;--line:#e4e0da;--accent:#111;--on:#fff;--soft:#ece8e2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e0e;--card:#1a1a1a;--ink:#f4f1ec;--mute:#a09a92;--line:#2e2e2e;--accent:#f4f1ec;--on:#111;--soft:#2a2a2a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e0e0e;--card:#1a1a1a;--ink:#f4f1ec;--mute:#a09a92;--line:#2e2e2e;--accent:#f4f1ec;--on:#111;--soft:#2a2a2a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px}
+.card{width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px 24px;text-align:center}
+.brand{font-size:56px;font-weight:300;letter-spacing:.18em;margin:0 0 4px;text-transform:uppercase}
+.tag{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute);margin:0 0 28px}
+h1,h2{margin:0 0 14px;line-height:1.2}
+h2{font-size:22px}
+p{line-height:1.55;color:var(--mute);margin:0 0 20px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--on);border:0;border-radius:999px;padding:14px 32px;font-size:16px;letter-spacing:.06em;width:100%}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);margin-top:10px}
+.bar{height:6px;background:var(--soft);border-radius:99px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.count{font-size:12px;letter-spacing:.2em;color:var(--mute);margin-bottom:22px;text-transform:uppercase}
+.ans{display:block;width:100%;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:15px 16px;margin-bottom:10px;font-size:16px}
+.ans:hover,.ans:focus-visible{border-color:var(--accent);background:var(--soft);outline:none}
+.emoji{font-size:64px;margin-bottom:8px}
+.rec{background:var(--soft);border-radius:16px;padding:14px;margin:0 0 20px;font-size:15px}
+.rec b{display:block;font-size:20px;color:var(--ink);margin-top:2px}
+.mail{border-top:1px solid var(--line);padding-top:20px;margin-top:6px}
+.mail h3{margin:0 0 12px;font-size:17px}
+input{width:100%;font:inherit;font-size:16px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:10px}
+.err{color:#d33;font-size:14px;min-height:18px;margin:0 0 8px}
+.thanks{color:var(--ink);font-weight:600;margin:0}
+.demo{font-size:12px;color:var(--mute);margin-top:16px;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="card">
 
+<section id="start">
+  <div class="brand">Alo</div>
+  <div class="tag">Athletic · Sleek · Stylish</div>
+  <h1>Which Alo essential is your perfect match?</h1>
+  <p>Answer 5 quick questions and find the piece that was made for your vibe.</p>
+  <button class="btn" id="go">Start</button>
+</section>
+
+<section id="quiz" hidden>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="count" id="count"></div>
+  <h2 id="q"></h2>
+  <div id="answers"></div>
+</section>
+
+<section id="result" hidden>
+  <div class="emoji" id="rEmoji"></div>
+  <h2 id="rName"></h2>
+  <p id="rText"></p>
+  <div class="rec">Your match<b id="rProd"></b></div>
+  <div class="mail" id="mail">
+    <h3>Get 10% off your first order.</h3>
+    <input type="email" id="email" placeholder="you@email.com" autocomplete="off" aria-label="Email address">
+    <div class="err" id="err"></div>
+    <button class="btn" id="send">Get my 10% off</button>
+  </div>
+  <p class="thanks" id="thanks" hidden>Thank you! Your 10% off is on its way. 💌</p>
+  <button class="btn ghost" id="retake">Retake</button>
+</section>
+
+</div>
+<div class="demo">Class demo. Nothing you type is sent or saved.</div>
+
+<script>
+var PRODUCTS=["Leggings","Sports Bra","Sweatshirt","Sweatpants"];
+var RESULTS=[
+{n:"The Sleek Sculptor",e:"🧘‍♀️",t:"You love a polished look that moves with you from studio to street. Your leggings are the secret to feeling put together all day."},
+{n:"The Power Mover",e:"💪",t:"You show up, work hard, and look good doing it. A supportive sports bra keeps you moving with total confidence."},
+{n:"The Cozy Trendsetter",e:"🧥",t:"You make casual look effortless, and your friends always ask where you got it. A statement sweatshirt is your go-to layer."},
+{n:"The Off-Duty Icon",e:"😎",t:"You know comfort is the ultimate flex. Sweatpants that look this good mean every day feels like a day off."}
+];
+var QS=[
+{q:"What does your ideal Saturday morning look like?",a:["A hot yoga or Pilates class","A run, then a smoothie","Coffee and a cute walk","Sleeping in, no plans"]},
+{q:"Pick the vibe you’re going for right now.",a:["Sleek and sculpted","Strong and supported","Layered and trendy","Relaxed and roomy"]},
+{q:"What would your friends call you?",a:["The one who has it together","The athlete","The trendsetter","The chill one"]},
+{q:"Choose a weekend plan.",a:["Studio class, then brunch","Gym PR, then protein shake","Café hopping and shopping","Movie marathon at home"]},
+{q:"What matters most in what you wear?",a:["A flattering fit","Support and performance","A look people notice","Pure comfort"]}
+];
+var i=0,scores=[0,0,0,0];
+function $(id){return document.getElementById(id)}
+function show(id){["start","quiz","result"].forEach(function(s){$(s).hidden=(s!==id)})}
+function ask(){
+  var q=QS[i];
+  $("q").textContent=q.q;
+  $("count").textContent="Question "+(i+1)+" of "+QS.length;
+  $("fill").style.width=(i/QS.length*100)+"%";
+  var box=$("answers");box.innerHTML="";
+  q.a.forEach(function(t,k){
+    var b=document.createElement("button");
+    b.className="ans";b.textContent=t;
+    b.onclick=function(){pick(k)};
+    box.appendChild(b);
+  });
+}
+function pick(k){
+  scores[k]++;i++;
+  if(i<QS.length){ask()}else{finish()}
+}
+function finish(){
+  $("fill").style.width="100%";
+  var w=0;
+  for(var k=1;k<4;k++){if(scores[k]>scores[w]){w=k}}
+  var r=RESULTS[w];
+  $("rEmoji").textContent=r.e;
+  $("rName").textContent=r.n;
+  $("rText").textContent=r.t;
+  $("rProd").textContent="Alo "+PRODUCTS[w];
+  $("mail").hidden=false;$("thanks").hidden=true;
+  $("email").value="";$("err").textContent="";
+  show("result");
+}
+function start(){i=0;scores=[0,0,0,0];show("quiz");ask()}
+$("go").onclick=start;
+$("retake").onclick=start;
+$("send").onclick=function(){
+  var v=$("email").value.trim();
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){
+    $("mail").hidden=true;$("thanks").hidden=false;
+  }else{
+    $("err").textContent="Please enter a valid email address.";
+  }
+};
+</script>
+</body>
+</html>
